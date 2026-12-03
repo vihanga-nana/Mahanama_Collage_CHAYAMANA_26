@@ -213,18 +213,45 @@
                 linear-gradient(var(--hp-accent), var(--hp-accent)) bottom right / 2px 34px no-repeat;
             content: "";
         }
-        .rg-frame iframe {
-            display: block;
-            width: 100%;
-            height: 85vh;          /* fits the screen; the form scrolls inside the frame */
-            min-height: 560px;
-            max-height: 1100px;
-            border: 0;
-            border-radius: 6px;
-            background: #eee;   /* becomes dark after the filter below */
-            /* dark mode for the Google Form: turns the white boxes dark and the text light,
-               hue-rotate keeps the orange/red colours close to the originals */
-            filter: invert(.9) hue-rotate(180deg) contrast(1.05);
+        /* ---- "registrations closed" card ---- */
+        .rg-closed {
+            padding: 70px 30px 64px;
+            text-align: center;
+        }
+        .rg-closed-icon {
+            display: inline-flex;
+            width: 110px;
+            height: 110px;
+            margin-bottom: 28px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,152,0,.35);
+            border-radius: 50%;
+            color: var(--hp-accent);
+            background: rgba(255,152,0,.06);
+        }
+        .rg-closed-oops {
+            margin: 0 0 14px;
+            color: var(--hp-accent);
+            font-size: clamp(56px, 10vw, 96px);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: .02em;
+            text-shadow: 0 0 30px rgba(255,152,0,.35);
+        }
+        .rg-closed-title {
+            margin: 0 0 22px;
+            color: #fff;
+            font-size: clamp(26px, 4.5vw, 42px);
+            font-weight: 500;
+            line-height: 1.25;
+        }
+        .rg-closed-title span { display: block; font-weight: 200; }
+        .rg-closed-text {
+            max-width: 520px;
+            margin: 0 auto 36px;
+            color: rgba(255,255,255,.6);
+            line-height: 1.8;
         }
         .rg-note {
             margin: 22px 0 0;
@@ -274,8 +301,8 @@
         <section class="rg-head">
             <p class="rg-kicker">MCPAS presents · 2026 Edition</p>
             <img class="rg-logo" src="Pics/chayamana logo.png" width="500" height="125" alt="CHAYAMANA">
-            <h1 class="rg-title">School Registrations <span>are open now</span></h1>
-            <p class="rg-sub">Chayamana '26 Inter-School Physical Photographic Competition.<br>Fill in the form below to register your school.</p>
+            <h1 class="rg-title">School Registrations <span>are closed</span></h1>
+            <p class="rg-sub">Chayamana '26 Inter-School Physical Photographic Competition.</p>
 
             <div class="rg-meta">
                 <div><span>Date</span><b>05 Dec 2026</b></div>
@@ -288,17 +315,27 @@
         <!-- film strip -->
         <div class="rg-film" aria-hidden="true">
             <div class="rg-film-track">
-                <span>Light <i>◉</i></span><span>Vision <i>◉</i></span><span>Expression <i>◉</i></span><span>CHAYAMANA 2026 <i>◉</i></span><span>MCPAS <i>◉</i></span><span>Register now <i>◉</i></span>
-                <span>Light <i>◉</i></span><span>Vision <i>◉</i></span><span>Expression <i>◉</i></span><span>CHAYAMANA 2026 <i>◉</i></span><span>MCPAS <i>◉</i></span><span>Register now <i>◉</i></span>
+                <span>Light <i>◉</i></span><span>Vision <i>◉</i></span><span>Expression <i>◉</i></span><span>CHAYAMANA 2026 <i>◉</i></span><span>MCPAS <i>◉</i></span><span>Registrations closed <i>◉</i></span>
+                <span>Light <i>◉</i></span><span>Vision <i>◉</i></span><span>Expression <i>◉</i></span><span>CHAYAMANA 2026 <i>◉</i></span><span>MCPAS <i>◉</i></span><span>Registrations closed <i>◉</i></span>
             </div>
         </div>
 
-        <!-- Google Form -->
+        <!-- registrations closed message (replaces the Google Form) -->
         <section class="rg-form-wrap" id="form">
-            <div class="rg-frame">
-                <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSdwKsdvFg3-43NPmCktDXfMMDuFuDnpxbiOrNExhH1rx2hi5Q/viewform?embedded=true" title="Participation form of Chayamana" loading="lazy">Loading…</iframe>
+            <div class="rg-frame rg-closed">
+                <div class="rg-closed-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 6h32M16 58h32"/>
+                        <path d="M19 6c0 14 13 18 13 26S19 44 19 58"/>
+                        <path d="M45 6c0 14-13 18-13 26s13 12 13 26"/>
+                        <path d="M23 52c3-6 15-6 18 0z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <p class="rg-closed-oops">Oops!</p>
+                <h2 class="rg-closed-title">Registrations are <span>officially closed now</span></h2>
+                <p class="rg-closed-text">Thank you to all the schools that registered for CHAYAMANA '26.<br>We look forward to seeing you at Mahanama College on 05 December 2026.</p>
+                <a href="index.html" class="rg-back">&larr; Back to home</a>
             </div>
-            <p class="rg-note">Form not loading? <a href="https://docs.google.com/forms/d/e/1FAIpQLSdwKsdvFg3-43NPmCktDXfMMDuFuDnpxbiOrNExhH1rx2hi5Q/viewform" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
         </section>
 
         <!-- footer -->

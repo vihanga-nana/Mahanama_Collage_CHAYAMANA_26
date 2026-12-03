@@ -164,7 +164,9 @@
   .splash > * { position: relative; z-index: 1; }
   .splash .s-title {
     width: min(620px, 86vw);
-    opacity: 0; transform: scale(.35) rotate(-25deg); filter: blur(12px);
+    opacity: 0; transform: scale(.35) rotate(-25deg);
+    filter: blur(12px) drop-shadow(0 10px 30px rgba(0,0,0,0));
+    will-change: transform, opacity, filter;
     animation: rise 1.4s cubic-bezier(.2,.8,.2,1) .6s forwards;
   }
   .splash .s-line {
@@ -189,8 +191,10 @@
     animation: flashHit .5s ease 1.75s;
   }
   .splash.hide { animation: splashOut .6s ease forwards; }
+  /* wait until the title image is ready before playing the intro */
+  .splash:not(.ready), .splash:not(.ready)::before, .splash:not(.ready) * { animation-play-state: paused !important; }
   @keyframes whirl { from { opacity: 0; transform: scale(2.2) rotate(-60deg); } to { opacity: 1; transform: scale(1.05) rotate(0); } }
-  @keyframes rise { to { opacity: 1; transform: none; filter: drop-shadow(0 10px 30px rgba(0,0,0,.7)); } }
+  @keyframes rise { to { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 10px 30px rgba(0,0,0,.7)); } }
   @keyframes grow { to { width: min(420px, 70vw); } }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   @keyframes flashHit { 0% { opacity: 0; } 15% { opacity: .55; } 100% { opacity: 0; } }
@@ -198,6 +202,10 @@
   /* page content waits for the intro */
   body.intro-on .wrap .timeline li { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) { .splash { display: none; } }
+  @media (max-width: 480px) {
+    .splash .s-sub { letter-spacing: .3em; padding-left: .3em; font-size: .72rem; }
+    .title-sub { letter-spacing: .6em; padding-left: .6em; }
+  }
   .title-sub {
     font-family: 'Saira Stencil One', sans-serif;
     font-size: clamp(.85rem, 2.6vw, 1.25rem);
@@ -231,19 +239,6 @@
     <div class="date-line">5 December 2026 &nbsp;•&nbsp; Mahanama College, Colombo 03</div>
   </header>
 
-  <section class="intro">
-    <h2>The countdown is <span>almost over</span> 📸</h2>
-    <p>The <strong>Photographic Art Society of Mahanama College, Colombo 03</strong> welcomes you to <strong>CHAYAMANA 2026</strong>, our inter-school photography competition. It's a day for young photographers to show their skill, creativity and eye for the moment.</p>
-    <p>Registration opens at <strong>8:00 AM</strong>. After the opening ceremony, the Principal's welcome speech, the trophy reveal and a word from our judges, the competitions start at <strong>10:00 AM</strong>.</p>
-    <div class="tags">
-      <span>Paper Exam</span>
-      <span>Identifying the Objects</span>
-      <span>Action – Dancing</span>
-      <span>Sports – Boxing &amp; Basketball</span>
-      <span>Portrait</span>
-    </div>
-    <p style="margin-top:18px">Bring your camera, your creativity and your best shot. We'll see you there!</p>
-  </section>
 
   <section class="agenda" aria-label="Event agenda">
     <h2 class="agenda-title">AGENDA</h2>
@@ -289,7 +284,14 @@
     const sp = document.getElementById('splash');
     const done = () => { if (!sp) return; sp.classList.add('hide'); document.body.classList.remove('intro-on');
                          setTimeout(() => sp.remove(), 700); };
-    if (sp) { sp.addEventListener('click', done); setTimeout(done, 4600); }
+    if (!sp) return;
+    sp.addEventListener('click', done);
+    const title = sp.querySelector('.s-title');
+    let started = false;
+    const start = () => { if (started) return; started = true;
+                          sp.classList.add('ready'); setTimeout(done, 4600); };
+    if (title && title.decode) { title.decode().then(start, start); } else { start(); }
+    setTimeout(start, 2000); // never wait more than 2s for the image
   })();
 </script>
 </body>

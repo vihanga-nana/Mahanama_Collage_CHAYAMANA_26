@@ -131,9 +131,16 @@ function sizeStorm(){
   DPR=Math.min(devicePixelRatio||1,2);IW=intro.clientWidth;IH=intro.clientHeight;
   [gc,fc].forEach(c=>{c.width=Math.round(IW*DPR);c.height=Math.round(IH*DPR);});
   fx.setTransform(DPR,0,0,DPR,0,0);
-  let w=IW,h=IW/ASP;
-  if(h>IH){h=IH;w=h*ASP;}
-  PR={w,h,x:(IW-w)/2,y:Math.max(0,(IH-h)/2-IH*.04)};
+  let w,h;
+  if(IW/IH>ASP){
+    // laptops and PCs: enlarge so the band from the society logo down to the sea (12%–66% of the poster)
+    // fills the screen above the button; the sides carry on as a soft mirror
+    h=Math.min(IW/ASP,IH*.86/.54);w=h*ASP;
+    PR={w,h,x:(IW-w)/2,y:IH*.035-.12*h};
+  }else{
+    w=IW;h=IW/ASP;if(h>IH){h=IH;w=h*ASP;}
+    PR={w,h,x:(IW-w)/2,y:Math.max(0,(IH-h)/2-IH*.04)};
+  }
   if(gl)gl.viewport(0,0,gc.width,gc.height);
 }
 
@@ -165,19 +172,19 @@ void main(){
   vec3 c;
   if(inside>.5){c=texture2D(img,clamp(q,.001,.999)).rgb;}
   else{
-    // continue the poster past its edges: blurred edge colour, gently moving, fading to night
-    vec2 e=clamp(q,.004,.996);
-    bool tb=p.y<0.||p.y>1.;
-    float dist=tb?max(-p.y,p.y-1.):max(-p.x,p.x-1.);
-    float spread=.02+dist*.25;
+    // continue the poster past its edges as a soft mirror of itself, so sky and sea carry on, fading to night
+    vec2 e=q;
+    if(e.x<0.)e.x=-e.x;if(e.x>1.)e.x=2.-e.x;
+    if(e.y<0.)e.y=-e.y;if(e.y>1.)e.y=2.-e.y;
+    float dist=max(max(-p.x,p.x-1.),max(-p.y,p.y-1.));
+    float spread=.006+dist*.06;
     c=vec3(0.);
-    for(int i=-3;i<=3;i++){
-      vec2 o=tb?vec2(float(i)*spread+sin(p.y*20.+t*.6)*.01,0.):vec2(0.,float(i)*spread);
-      c+=texture2D(img,clamp(e+o,.004,.996)).rgb;
+    for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){
+      c+=texture2D(img,clamp(e+vec2(float(i),float(j))*spread,.004,.996)).rgb;
     }
-    c/=7.;
+    c/=25.;
     if(p.y>1.)c*=1.+.25*sin(p.x*18.+t*1.4+p.y*30.)*.5;
-    c*=exp(-dist*2.2);
+    c*=exp(-dist*2.4);
   }
   // shimmer on the waves
   vec2 g=floor(vec2(p.x*110.,p.y*180.));
@@ -373,7 +380,7 @@ const P=[
  {n:'Corridor',r:[1105,1222,1070,1560],h:1.1,c:0xcfd4db,hide:1}
 ].map(p=>Object.assign(p,rect(p.r)));
 const ROADS=[[460,610,40,945],[860,945,460,1280,1],[990,1105,945,1790]];
-const TREES=[[300,600],[300,900],[330,300],[700,500],[1100,520],[1400,350],[1450,1300],[1420,1500],[800,1000],[1200,980],[400,2050],[1450,1700]].map(([x,y])=>[toX(y),toZ(x)]);
+const TREES=[[300,600],[300,900],[330,300],[640,420],[1180,470],[1400,350],[1450,1300],[1420,1500],[800,1000],[1200,980],[400,2050],[1450,1700]].map(([x,y])=>[toX(y),toZ(x)]);
 
 /* ---------- three.js scene (realistic look) ---------- */
 const host=$('#scene');
@@ -586,7 +593,7 @@ function palm(x,z,s){
 }
 TREES.forEach(([x,z],i)=>i%3===0?palm(x,z,rnd(1.1,1.4)):leafy(x,z,rnd(.9,1.25)));
 {
-  const blocked=[...P.filter(p=>!p.label).map(p=>[p.x,p.z,p.w/2+.6,p.d/2+.6]),...ROADS.map(q=>{const t=q[4]?rect([q[2],q[3],q[0],q[1]]):rect(q);return [t.x,t.z,t.w/2+.4,t.d/2+.4];})];
+  const blocked=[...P.filter(p=>!p.label).map(p=>p.monument?[p.x,p.z,7.6,7.6]:[p.x,p.z,p.w/2+.6,p.d/2+.6]),...ROADS.map(q=>{const t=q[4]?rect([q[2],q[3],q[0],q[1]]):rect(q);return [t.x,t.z,t.w/2+.4,t.d/2+.4];})];
   const free=(x,z)=>!blocked.some(([bx,bz,hw,hd])=>Math.abs(x-bx)<hw&&Math.abs(z-bz)<hd);
   const n=Math.min(innerWidth,innerHeight)>=700?7000:4000;
   const geo=new THREE.ConeGeometry(.08,.3,3);geo.translate(0,.15,0);
@@ -614,7 +621,7 @@ const walk=(x1,z1,x2,z2,wd)=>{const ax=Math.abs(x2-x1)>Math.abs(z2-z1),L=ax?Math
 const hedgeM=STD({color:0x2c5e2a,roughness:1}),bushM=[STD({color:0x356f30,roughness:1}),STD({color:0x4c8a3a,roughness:1})];
 for(let x=left+3;x<right-3;x+=5.2){const h=box(4,.75,.9,0,x,.4,front-1.1,hedgeM);h.castShadow=true;}
 const bushG=new THREE.IcosahedronGeometry(.55,1);
-P.forEach(p=>{if(p.label||p.court||p.hide||p.n==='Gate')return;
+P.forEach(p=>{if(p.label||p.court||p.hide||p.monument||p.n==='Gate')return;
   [[-1,1],[1,1],[1,-1],[-1,-1]].forEach(([a,b],i)=>{if(Math.random()<.35)return;
     const m=new THREE.Mesh(bushG,bushM[i%2]);m.position.set(p.x+a*(p.w/2+.7),.4,p.z+b*(p.d/2+.7));m.scale.set(rnd(.8,1.3),rnd(.6,.9),rnd(.8,1.3));m.castShadow=true;S.add(m);});});
 // flagpole with a waving flag in the school colours: gold, white and black
@@ -629,6 +636,28 @@ const flagBase=flagGeo.attributes.position.array.slice();
 function waveFlag(now){const p=flagGeo.attributes.position,t=now/1000;
   for(let i=0;i<p.count;i++){const x=flagBase[i*3],y=flagBase[i*3+1];p.setZ(i,Math.sin(x*2.4-t*4.2+y*.6)*.16*x);p.setY(i,y-x*.04);}
   p.needsUpdate=true;flagGeo.computeVertexNormals();}
+
+// ---------- a flock of birds circling over the school ----------
+const flock=(()=>{
+  const mat=new THREE.MeshBasicMaterial({color:new THREE.Color(0x1c1c1c).convertSRGBToLinear(),side:THREE.DoubleSide});
+  const wing=new THREE.BufferGeometry();wing.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-.18,0,0,.18,.75,0,0],3));
+  const list=[];
+  for(let i=0;i<7;i++){
+    const b=new THREE.Group(),l=new THREE.Mesh(wing,mat),r=new THREE.Mesh(wing,mat);r.scale.x=-1;
+    const body=new THREE.Mesh(new THREE.ConeGeometry(.08,.5,5),mat);body.rotation.z=Math.PI/2;
+    b.add(l,r,body);b.scale.setScalar(1.3);S.add(b);
+    list.push({b,l,r,ph:rnd(0,6.3),rad:rnd(24,34),h:rnd(14,20),sp:rnd(.09,.13),off:i*.22+rnd(0,.1)});
+  }
+  return list;
+})();
+function birdFrame(now){
+  const t=now/1000;
+  flock.forEach(o=>{
+    const a=t*o.sp+o.off,x=Math.cos(a)*o.rad,z=Math.sin(a)*o.rad*.7,y=o.h+Math.sin(t*.7+o.ph)*1.2;
+    o.b.position.set(x,y,z);o.b.rotation.y=-a-Math.PI/2+Math.PI;
+    const fl=Math.sin(t*9+o.ph)*.6;o.l.rotation.x=0;o.l.rotation.z=fl;o.r.rotation.z=-fl;
+  });
+}
 
 // street lamps along the drive
 const poleM=STD({color:0x3a3d42,metalness:.6,roughness:.4}),lampM=new THREE.MeshBasicMaterial({color:0xfff2c4});
@@ -800,7 +829,7 @@ function loop(now){
     const g=reduce?.35:.25+.2*Math.sin(now/250);
     meshes[sel.n].forEach(m=>[].concat(m.material).forEach(x=>x.emissive&&x.emissive.setRGB(g,g*.75,0)));
   }
-  if(!reduce)waveFlag(now);
+  if(!reduce){waveFlag(now);birdFrame(now);}
   if(cineOn)cineFrame(now);else C.update();
   R.render(S,cam);if(!cineOn)placeLabels();
 }

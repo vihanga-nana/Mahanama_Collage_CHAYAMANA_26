@@ -193,6 +193,15 @@
     }
 }
 
+/* "Registrations Unavailable" button: greyed out, not clickable */
+.mil-button.mil-reg-closed {
+    background-color: #555 !important;
+    color: rgba(255, 255, 255, .7) !important;
+    cursor: not-allowed;
+    pointer-events: none;
+    padding-right: 40px;
+}
+
 .mil-partners-black {
     display: flex;
     min-height: 110px;
@@ -863,9 +872,9 @@ img {
                                 </div>
                                 <div class="mil-complex-text justify-content-center mil-up">
                                     <div class="mil-center mil-up mil-mb-30">
-                                        <a data-no-swup href="registration.html" target="_blank" rel="noopener" class="mil-button mil-arrow-place">
-                                            <span>Click here for Registrations</span>
-                                        </a>
+                                        <span class="mil-button mil-reg-closed" aria-disabled="true">
+                                            <span>Registrations Unavailable</span>
+                                        </span>
                                     </div>
                                 </div>
                             </div>

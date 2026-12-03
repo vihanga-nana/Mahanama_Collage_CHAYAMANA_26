@@ -68,6 +68,13 @@ header,footer,#labels{transition:opacity .6s}
 @media(prefers-reduced-motion:reduce){#enter{animation:none}#intro{transition:none}}
 @media(min-width:900px){footer{right:auto;width:min(380px,32vw)}.chips{flex-wrap:wrap;overflow:visible}.card{max-width:none}header{left:16px;right:16px}}
 @media(max-width:600px){.brand{padding:8px 12px 9px}.brand .logo{width:150px;margin-bottom:6px}.brand i{font-size:8px;letter-spacing:.5em;margin:3px 0 4px}.brand span{font-size:12px}.ctl{gap:6px}.btn{padding:0 11px;font-size:15px}header{flex-wrap:nowrap}.card{padding:10px 14px}.card h2{font-size:19px}.card h3{font-size:16px}.card p{font-size:15px}}
+/* Agenda button */
+a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
+a.btn-agenda{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+a.btn-agenda:hover{background:#ffd54a;border-color:#ffd54a}
+.agenda-link{display:none;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:10px;padding:0 16px;border-radius:8px;background:var(--gold);color:#111;font-weight:700;text-decoration:none}
+.agenda-link:focus-visible,.btn-agenda:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:600px){a.btn-agenda{display:none}.agenda-link{display:flex}}
 </style>
 </head>
 <body>
@@ -88,6 +95,7 @@ header,footer,#labels{transition:opacity .6s}
   <div class="ctl">
     <button class="btn" id="spin" aria-pressed="true">Spin</button>
     <button class="btn" id="reset">Reset</button>
+    <a class="btn btn-agenda" href="agenda.html">Agenda <span aria-hidden="true">&rarr;</span></a>
   </div>
 </header>
 
@@ -98,6 +106,7 @@ header,footer,#labels{transition:opacity .6s}
     <h3>Inter-School Photography Competition</h3>
     <p>5 December 2026, Mahanama College, Colombo 03</p>
     <small id="hint">Photographic Art Society, Mahanama College. Drag to rotate, pinch to zoom.</small>
+    <a class="agenda-link" href="agenda.html">View the agenda <span aria-hidden="true">&rarr;</span></a>
   </section>
 </footer>
 

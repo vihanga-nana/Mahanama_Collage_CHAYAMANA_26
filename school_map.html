@@ -374,6 +374,7 @@ const P=[
  {n:'Science Lab',r:[620,1090,1950,2150],h:4,c:0xf4f4f4},
  {n:'Washroom',r:[480,605,2085,2205],h:1.8,c:0xd9dde3,nolab:1},
  {n:'Washroom 2',r:[1300,1388,1055,1160],h:1.8,c:0xd9dde3,nolab:1},
+ {n:'Buddha Statue',r:[510,610,1240,1340],h:5.4,c:0xf4f1ea,statue:1},
  {n:'Boxing',r:[1100,1185,1830,1925],h:2.2,c:0xe8e2d6},
  {n:'Commerce',r:[1310,1415,1810,2190],h:4.2,c:0xf4f4f4},
  {n:'Auditorium wing',r:[1395,1510,1040,1100],h:5,c:0xe8e2d6,roof:0xf5b800,hide:1},
@@ -562,6 +563,7 @@ P.forEach(p=>{
     box(.08,.1,span,0,gx,2.25,(z1+z2)/2,bar);box(.08,.1,span,0,gx,.3,(z1+z2)/2,bar);
     meshes[p.n]=arr;return;
   }
+  if(p.statue){meshes[p.n]=[];return;}
   if(p.n==='Corridor'){
     // covered walkway: slim columns and a thin roof
     const roof=box(p.w,.15,p.d,0,p.x,p.h+.6,p.z,STD({color:0x8c9197}));
@@ -593,7 +595,7 @@ function palm(x,z,s){
 }
 TREES.forEach(([x,z],i)=>i%3===0?palm(x,z,rnd(1.1,1.4)):leafy(x,z,rnd(.9,1.25)));
 {
-  const blocked=[...P.filter(p=>!p.label).map(p=>p.monument?[p.x,p.z,7.6,7.6]:[p.x,p.z,p.w/2+.6,p.d/2+.6]),...ROADS.map(q=>{const t=q[4]?rect([q[2],q[3],q[0],q[1]]):rect(q);return [t.x,t.z,t.w/2+.4,t.d/2+.4];})];
+  const blocked=[...P.filter(p=>!p.label).map(p=>p.statue?[p.x,p.z,4.6,4.6]:p.monument?[p.x,p.z,7.6,7.6]:[p.x,p.z,p.w/2+.6,p.d/2+.6]),...ROADS.map(q=>{const t=q[4]?rect([q[2],q[3],q[0],q[1]]):rect(q);return [t.x,t.z,t.w/2+.4,t.d/2+.4];})];
   const free=(x,z)=>!blocked.some(([bx,bz,hw,hd])=>Math.abs(x-bx)<hw&&Math.abs(z-bz)<hd);
   const n=Math.min(innerWidth,innerHeight)>=700?7000:4000;
   const geo=new THREE.ConeGeometry(.08,.3,3);geo.translate(0,.15,0);
@@ -621,7 +623,7 @@ const walk=(x1,z1,x2,z2,wd)=>{const ax=Math.abs(x2-x1)>Math.abs(z2-z1),L=ax?Math
 const hedgeM=STD({color:0x2c5e2a,roughness:1}),bushM=[STD({color:0x356f30,roughness:1}),STD({color:0x4c8a3a,roughness:1})];
 for(let x=left+3;x<right-3;x+=5.2){const h=box(4,.75,.9,0,x,.4,front-1.1,hedgeM);h.castShadow=true;}
 const bushG=new THREE.IcosahedronGeometry(.55,1);
-P.forEach(p=>{if(p.label||p.court||p.hide||p.monument||p.n==='Gate')return;
+P.forEach(p=>{if(p.label||p.court||p.hide||p.monument||p.statue||p.n==='Gate')return;
   [[-1,1],[1,1],[1,-1],[-1,-1]].forEach(([a,b],i)=>{if(Math.random()<.35)return;
     const m=new THREE.Mesh(bushG,bushM[i%2]);m.position.set(p.x+a*(p.w/2+.7),.4,p.z+b*(p.d/2+.7));m.scale.set(rnd(.8,1.3),rnd(.6,.9),rnd(.8,1.3));m.castShadow=true;S.add(m);});});
 // flagpole with a waving flag in the school colours: gold, white and black
@@ -636,6 +638,47 @@ const flagBase=flagGeo.attributes.position.array.slice();
 function waveFlag(now){const p=flagGeo.attributes.position,t=now/1000;
   for(let i=0;i<p.count;i++){const x=flagBase[i*3],y=flagBase[i*3+1];p.setZ(i,Math.sin(x*2.4-t*4.2+y*.6)*.16*x);p.setY(i,y-x*.04);}
   p.needsUpdate=true;flagGeo.computeVertexNormals();}
+
+// ---------- seated Lord Buddha in meditation, white stone on a lotus pedestal ----------
+(()=>{
+  const p=P.find(q=>q.statue),g=new THREE.Group();g.position.set(p.x,0,p.z);
+  const stone=STD({color:0xf3efe6,roughness:.35,envMap:envTex,envMapIntensity:.6}),
+        gold=STD({color:0xd8a821,metalness:.85,roughness:.3,envMap:envTex,envMapIntensity:1}),
+        base=STD({color:0xe8e4da,roughness:.6}),lotusM=STD({color:0xf6ece6,roughness:.45,envMap:envTex,envMapIntensity:.4});
+  const add=(geo,m,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;g.add(o);return o;};
+  const sph=new THREE.SphereGeometry(1,32,20);
+  // paved square and two white steps
+  const pv=paveT.clone();pv.needsUpdate=true;pv.repeat.set(5,5);
+  add(new THREE.BoxGeometry(6.4,.06,6.4),STD({map:pv,roughness:.9}),0,.08,0);
+  add(new THREE.BoxGeometry(4,.3,4),base,0,.25,0);
+  add(new THREE.BoxGeometry(3.2,.3,3.2),base,0,.55,0);
+  // lotus pedestal: drum with two rings of petals
+  add(new THREE.CylinderGeometry(1.25,1.35,.45,40),lotusM,0,.92,0);
+  for(let r=0;r<2;r++)for(let i=0;i<16;i++){const a=(i+r*.5)/16*Math.PI*2,rad=1.22-r*.18;
+    add(sph,lotusM,Math.cos(a)*rad,1.1+r*.07,Math.sin(a)*rad,.2,.11,.32,0,-a+Math.PI/2,0).rotation.x=-.5;}
+  add(new THREE.CylinderGeometry(1.15,1.2,.12,40),lotusM,0,1.2,0);
+  // figure (faces +z): crossed legs, robed body, hands resting in the lap
+  add(sph,stone,0,1.5,.12,1.15,.32,.72);                     // folded legs
+  add(sph,stone,0,2.25,-.05,.58,.78,.42);                    // torso and robe
+  add(sph,stone,0,2.78,-.05,.62,.22,.4);                     // shoulders
+  add(new THREE.CylinderGeometry(.16,.2,.9,16),stone,-.6,2.2,.08,1,1,1,.35,0,.22);   // arms
+  add(new THREE.CylinderGeometry(.16,.2,.9,16),stone,.6,2.2,.08,1,1,1,.35,0,-.22);
+  add(sph,stone,0,1.72,.42,.42,.14,.26);                     // hands in the lap
+  add(new THREE.CylinderGeometry(.15,.17,.22,16),stone,0,2.98,-.05);               // neck
+  add(sph,stone,0,3.3,-.03,.34,.4,.34);                      // head
+  add(sph,stone,-.33,3.24,-.05,.06,.2,.08);add(sph,stone,.33,3.24,-.05,.06,.2,.08); // long ears
+  add(sph,stone,0,3.68,-.05,.2,.16,.2);                      // ushnisha
+  add(new THREE.ConeGeometry(.07,.28,12),gold,0,3.9,-.05);   // flame of wisdom
+  // halo
+  add(new THREE.TorusGeometry(.62,.035,10,48),gold,0,3.3,-.42);
+  add(new THREE.CircleGeometry(.6,48),STD({color:0xf6e3a6,roughness:.5,transparent:true,opacity:.35,side:THREE.DoubleSide}),0,3.3,-.44);
+  // flower beds at the corners
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([a,b])=>{add(new THREE.BoxGeometry(.9,.25,.9),base,a*2.6,.2,b*2.6);
+    for(let k=0;k<5;k++)add(sph,STD({color:[0xf0c419,0xffffff,0xe8743b][k%3],roughness:.8}),a*2.6+rnd(-.3,.3),.42,b*2.6+rnd(-.3,.3),.13,.1,.13);});
+  // face the road that comes in from the main gate
+  g.rotation.y=-Math.PI/2;g.scale.setScalar(1.3);S.add(g);
+  meshes[p.n]=g.children.filter(o=>o.material===stone);
+})();
 
 // ---------- a flock of birds circling over the school ----------
 const flock=(()=>{

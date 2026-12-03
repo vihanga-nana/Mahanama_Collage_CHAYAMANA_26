@@ -136,7 +136,10 @@
 
   @media (max-width: 640px) {
     .agenda { grid-template-columns: 1fr; }
-    .agenda-title { writing-mode: horizontal-tb; transform: none; font-size: 3rem; margin-bottom: 16px; }
+    .agenda { display: block; }
+    .agenda-title { -webkit-writing-mode: horizontal-tb; writing-mode: horizontal-tb; transform: none;
+                    display: block; width: 100%; text-align: center; justify-self: center;
+                    font-size: clamp(2.4rem, 13vw, 3rem); margin: 0 auto 16px; }
     .timeline li { grid-template-columns: 92px 1fr; padding-left: 16px; }
     .timeline .time, .timeline .item { font-size: .92rem; }
     .intro { padding: 24px 22px; }

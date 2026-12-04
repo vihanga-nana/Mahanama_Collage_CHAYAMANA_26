@@ -68,13 +68,6 @@ header,footer,#labels{transition:opacity .6s}
 @media(prefers-reduced-motion:reduce){#enter{animation:none}#intro{transition:none}}
 @media(min-width:900px){footer{right:auto;width:min(380px,32vw)}.chips{flex-wrap:wrap;overflow:visible}.card{max-width:none}header{left:16px;right:16px}}
 @media(max-width:600px){.brand{padding:8px 12px 9px}.brand .logo{width:150px;margin-bottom:6px}.brand i{font-size:8px;letter-spacing:.5em;margin:3px 0 4px}.brand span{font-size:12px}.ctl{gap:6px}.btn{padding:0 11px;font-size:15px}header{flex-wrap:nowrap}.card{padding:10px 14px}.card h2{font-size:19px}.card h3{font-size:16px}.card p{font-size:15px}}
-/* Agenda button */
-a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
-a.btn-agenda{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
-a.btn-agenda:hover{background:#ffd54a;border-color:#ffd54a}
-.agenda-link{display:none;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:10px;padding:0 16px;border-radius:8px;background:var(--gold);color:#111;font-weight:700;text-decoration:none}
-.agenda-link:focus-visible,.btn-agenda:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-@media(max-width:600px){a.btn-agenda{display:none}.agenda-link{display:flex}}
 </style>
 </head>
 <body>
@@ -95,7 +88,6 @@ a.btn-agenda:hover{background:#ffd54a;border-color:#ffd54a}
   <div class="ctl">
     <button class="btn" id="spin" aria-pressed="true">Spin</button>
     <button class="btn" id="reset">Reset</button>
-    <a class="btn btn-agenda" href="agenda.html">Agenda <span aria-hidden="true">&rarr;</span></a>
   </div>
 </header>
 
@@ -106,7 +98,6 @@ a.btn-agenda:hover{background:#ffd54a;border-color:#ffd54a}
     <h3>Inter-School Photography Competition</h3>
     <p>5 December 2026, Mahanama College, Colombo 03</p>
     <small id="hint">Photographic Art Society, Mahanama College. Drag to rotate, pinch to zoom.</small>
-    <a class="agenda-link" href="agenda.html">View the agenda <span aria-hidden="true">&rarr;</span></a>
   </section>
 </footer>
 
@@ -253,12 +244,12 @@ function strike(now){
   flashEl.style.setProperty('--fx',(PR.x+bolt.x*PR.w)/IW*100+'%');
   flashEl.style.setProperty('--fy',(PR.y+bolt.y*PR.h)/IH*100+'%');
   if(audio)thunder(rnd(.25,1.1));
-  nextStrike=now+rnd(2400,5500);
+  nextStrike=now+rnd(4000,8000);
 }
 function stormFrame(now){
   requestAnimationFrame(stormFrame);
   if(intro.classList.contains('gone'))return;
-  const t=reduce?0:now/1000;
+  const t=reduce?0:now/1000*.65;
   if(now>nextStrike&&!reduce)strike(now);
   const since=now-lit;
   flashA=since<90?1:since<160?.15:since<240?.8:since<700?.5*(1-(since-240)/460):0;
@@ -278,7 +269,7 @@ function stormFrame(now){
   if(reduce)return;
   fx.lineCap='round';
   drops.forEach(d=>{
-    d.y+=d.v*(d.f?.02:.014);d.x-=.002;if(d.y>1.05){d.y=-.05;d.x=Math.random()*1.1;}
+    d.y+=d.v*(d.f?.014:.01);d.x-=.0014;if(d.y>1.05){d.y=-.05;d.x=Math.random()*1.1;}
     if(d.x<-.05)d.x+=1.1;
     fx.strokeStyle=d.f?`rgba(200,225,255,${.28+flashA*.4})`:`rgba(160,200,255,${.14+flashA*.3})`;
     fx.lineWidth=d.f?1.3:1;
@@ -286,6 +277,19 @@ function stormFrame(now){
   });
 }
 requestAnimationFrame(stormFrame);
+
+/* ---------- no sound on this page ---------- */
+const audio=null;function setSound(){}function thunder(){}
+
+const hideIntro=()=>{
+  setSound('nature');          // storm sound off first, so the last flash is silent
+  strike(performance.now());
+  setTimeout(()=>{intro.classList.add('gone');playCine();},reduce?0:380);
+};
+$('#enter').addEventListener('click',hideIntro);
+$('#brand').addEventListener('click',()=>{intro.classList.remove('gone');setSound('storm');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!intro.classList.contains('gone'))hideIntro();});
+
 /* ---------- campus data, traced from the hand-drawn plan ----------
    r = [x1,x2,y1,y2] in plan-photo pixels; the plan is turned so its labels read upright */
 const K=.03,toX=y=>(y-1126)*K,toZ=x=>-(x-895)*K;
@@ -733,7 +737,7 @@ function select(p){
 /* ---------- cinematic drone flyover: plays between the poster and the 3D map ---------- */
 const cine=$('#cine');
 let cineOn=false,cineT0=0,cineEnd=null;
-const DUR=8000;
+const DUR=14000;
 // soft cloud sprites floating above the school
 const cloudTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
   for(let i=0;i<7;i++){const x=40+Math.random()*48,y=46+Math.random()*36,r=26+Math.random()*24,gr=g.createRadialGradient(x,y,0,x,y,r);
@@ -774,7 +778,7 @@ function endCine(){
 function cineFrame(now){
   const k=Math.min(1,(now-cineT0)/DUR);
   // gentle ease, slower over the school
-  const e=k<.5?2*k*k:1-(-2*k+2)**2/2;
+  const e=-(Math.cos(Math.PI*k)-1)/2;
   cam.position.copy(camPath.getPoint(e));lp.copy(lookPath.getPoint(e));cam.lookAt(lp);
   // clouds thin out as the camera drops through them
   const op=Math.max(0,Math.min(.85,(cam.position.y-22)/40));

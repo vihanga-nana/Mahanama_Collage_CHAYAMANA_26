@@ -418,28 +418,6 @@ img {
                     /* ---- Hero ---- */
                     .mil-banner { position: relative; overflow: hidden; }
 
-                    /* Full-bleed background video behind the hero */
-                    .hp-bg-video {
-                        position: absolute;
-                        inset: 0;
-                        width: 100%;
-                        height: 100%;
-                        object-fit: cover;
-                        z-index: 0;
-                        pointer-events: none;
-                    }
-                    .hp-bg-overlay {
-                        position: absolute;
-                        inset: 0;
-                        z-index: 0;
-                        background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,.8) 100%);
-                        pointer-events: none;
-                    }
-                    .mil-banner > .mi-invert-fix { position: relative; z-index: 1; }
-                    @media (prefers-reduced-motion: reduce) {
-                        .hp-bg-video { display: none; }
-                    }
-
                     .hp-leak {
                         position: absolute;
                         top: -25%;
@@ -761,10 +739,6 @@ img {
 
                 <!-- banner -->
                 <section class="mil-banner mil-dark-bg">
-                    <video class="hp-bg-video" autoplay muted loop playsinline preload="auto" poster="chayamana-2024-awards.jpg" aria-hidden="true" tabindex="-1">
-                        <source src="videos/chayamana-hero-bg.mp4" type="video/mp4">
-                    </video>
-                    <div class="hp-bg-overlay" aria-hidden="true"></div>
                     <div class="mi-invert-fix">
                         <div class="mil-animation-frame">
                             <div class="mil-animation mil-position-1 mil-scale" data-value-1="7" data-value-2="1.6"></div>
